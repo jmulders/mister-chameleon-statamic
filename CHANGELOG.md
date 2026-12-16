@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-16
+
 ### Added
 - **Personal links of leads work in `edge` and `hybrid` mode.** Somebody who follows a personal
   link from an email or a letter is recognised, with consent, so your rules can use the company,
