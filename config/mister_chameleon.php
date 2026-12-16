@@ -52,6 +52,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Consent
+    |--------------------------------------------------------------------------
+    |
+    | For `edge` and `hybrid` mode. The add-on remembers a visitor only when your
+    | cookie banner says yes. Name the cookie your banner keeps the answer in,
+    | and per category the text that is in there after a yes.
+    |
+    | personalization — remember the visitor (the mc_vid cookie, 1 year)
+    | analytics       — count the visit in your statistics
+    | enrichment      — look up the company behind the visit
+    |
+    | default — what to do when no answer is known. 'auto': keep nothing.
+    |           'always': remember everyone. Choose that only when your site
+    |           arranges the consent in another way.
+    |
+    */
+
+    'consent' => [
+        'default' => env('MISTER_CHAMELEON_CONSENT', 'auto'),
+        'cookie' => env('MISTER_CHAMELEON_CONSENT_COOKIE'),
+        'personalization' => env('MISTER_CHAMELEON_CONSENT_PERSONALIZATION'),
+        'analytics' => env('MISTER_CHAMELEON_CONSENT_ANALYTICS'),
+        'enrichment' => env('MISTER_CHAMELEON_CONSENT_ENRICHMENT'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Provisioning
     |--------------------------------------------------------------------------
     |

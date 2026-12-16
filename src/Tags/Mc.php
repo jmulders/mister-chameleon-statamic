@@ -66,13 +66,17 @@ class Mc extends Tags
             'keywords' => $this->pageKeywords(),
         ];
 
-        $visitor = VisitorContext::fromRequest(request());
-
         // Client-only mode: never call the platform server-side. Emit the CMS
-        // default inside a swap marker the snippet upgrades in the browser.
+        // default inside a swap marker the snippet upgrades in the browser. The
+        // script also keeps the visitor id, after it has checked the consent: a
+        // page that may come from a cache must not hand out a cookie.
         if ($mode === 'client') {
+            VisitorContext::forgetUnwanted(request());
+
             return $this->wrap($slotType, $default, $this->renderVariant($slotType, $default, []), $mode);
         }
+
+        $visitor = VisitorContext::fromRequest(request());
 
         // edge / hybrid: bots always get the stable default.
         $resolved = ($visitor['is_bot'] && config('mister_chameleon.bot_default', true))

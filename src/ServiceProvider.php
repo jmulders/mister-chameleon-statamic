@@ -4,9 +4,11 @@ namespace MisterChameleon\Statamic;
 
 use Statamic\Providers\AddonServiceProvider;
 use Statamic\Facades\CP\Nav;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use MisterChameleon\Statamic\Tags\Mc;
 use MisterChameleon\Statamic\Console\SyncCommand;
 use MisterChameleon\Statamic\Support\PlatformClient;
+use MisterChameleon\Statamic\Support\VisitorContext;
 
 class ServiceProvider extends AddonServiceProvider
 {
@@ -55,6 +57,12 @@ class ServiceProvider extends AddonServiceProvider
         ], 'mister-chameleon-blocks');
 
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'mister-chameleon');
+
+        // The browser script has to read the visitor id, so it is not encrypted.
+        // It is a random number. (Laravel 11 and up, Statamic 5 also runs on 10.)
+        if (method_exists(EncryptCookies::class, 'except')) {
+            EncryptCookies::except(VisitorContext::COOKIE);
+        }
 
         // A native CP entry for the add-on (Tools section) — the equivalent of a
         // WordPress plugin settings/details screen.

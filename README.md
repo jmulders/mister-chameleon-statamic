@@ -126,14 +126,40 @@ In every mode, if the platform is slow or unreachable the addon renders the CMS-
 
 The platform is the **single source of truth** for blocks and styling: `php please mc:sync` writes the platform's templates, fieldsets and tokens into the site, so the two never drift.
 
-## Privacy
+## Privacy and consent
 
-The addon sends only coarse, first-party signals: a first-party `mc_vid`
-identifier (a random UUID stored in a 1-year cookie on **your** domain — not
-shared across sites), referrer, UTM, device class and a bot flag. No PII, no
-cross-site tracking, no third-party cookies. Detected bots always receive the
-default variant. In `client` mode the runtime is only loaded after your consent
-tooling allows it.
+Without consent the add-on remembers nothing about a visitor. The choice is made on the visit itself: referrer, UTM, device class and time. No cookie is set.
+
+With consent for personalisation the visitor gets a first-party `mc_vid` cookie: a random UUID, kept for 1 year on **your** domain and not shared across sites. Then the platform also knows a returning visitor, their interests and the phase they are in. When the visitor changes the answer to no, the cookie is removed.
+
+**`client` mode.** The browser script reads the answer of your cookie banner itself. There is nothing to set up here.
+
+**`edge` and `hybrid` mode.** The choice is made on the server, which can only see the cookie your banner keeps the answer in. Name it in `.env`, with the text that is in it after a yes:
+
+```dotenv
+MISTER_CHAMELEON_CONSENT_COOKIE=CookieConsent
+MISTER_CHAMELEON_CONSENT_PERSONALIZATION=preferences:true
+MISTER_CHAMELEON_CONSENT_ANALYTICS=statistics:true
+MISTER_CHAMELEON_CONSENT_ENRICHMENT=marketing:true
+```
+
+These values are an example. Every banner writes its own cookie: accept all cookies on your site, open the developer tools of your browser, look at the cookies and copy what is in there. A category you leave out counts as a no. `ENRICHMENT` is looking up the company behind a visit.
+
+Do you know the answer in code? Then say so in `AppServiceProvider::boot()`:
+
+```php
+use MisterChameleon\Statamic\Support\Consent;
+
+Consent::resolveUsing(fn ($request) => [
+    'personalization' => $request->user()?->accepts_personalization === true,
+]);
+```
+
+Return `null` when the visitor has not answered. The **Mister Chameleon** screen in the control panel shows what is set up.
+
+`MISTER_CHAMELEON_CONSENT=always` remembers every visitor without an answer. Use it only when your site arranges the consent in another way. A browser that sends Global Privacy Control or Do Not Track still counts as a no.
+
+Detected bots always receive the default variant and never a cookie.
 
 ## Requirements
 

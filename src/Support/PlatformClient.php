@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\Log;
  *     visitor: {
  *       fingerprint, referrer, utm: {...}, geo, device, is_bot,
  *       tokens: {...}                      // first-party signal tokens
- *     }
+ *     },
+ *     consent: { personalization, analytics, enrichment } | null   // null: no answer known
  *   }
  *   200 → {
  *     variant_key: string,
@@ -51,14 +52,17 @@ class PlatformClient
             return null; // not configured → fall back to CMS default
         }
 
-        // Bots and the same visitor+slot within the TTL reuse one decision so
-        // the page stays stable for crawlers and repeat paints.
-        $cacheKey = 'mc:slot:' . md5(implode('|', [
-            $slotType,
-            $defaultVariantKey,
-            $page['slug'] ?? '',
-            $visitor['fingerprint'] ?? '',
-        ]));
+        // Consent is a field of its own in the request.
+        $consent = $visitor['consent'] ?? null;
+        unset($visitor['consent']);
+
+        // The same visitor, page and signals within the TTL reuse one decision, so
+        // a page stays the same when it is loaded again. Everything the choice
+        // depends on is in the key: another campaign, language or answer to the
+        // cookie banner is a new question.
+        $cacheKey = 'mc:slot:' . md5((string) json_encode([
+            $slotType, $defaultVariantKey, $page, $visitor, $consent,
+        ], JSON_PARTIAL_OUTPUT_ON_ERROR));
 
         if ($this->cacheTtl > 0 && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
@@ -74,6 +78,7 @@ class PlatformClient
                     'default_variant_key' => $defaultVariantKey,
                     'page' => $page,
                     'visitor' => $visitor,
+                    'consent' => $consent,
                 ]);
 
             if (! $res->ok()) {
