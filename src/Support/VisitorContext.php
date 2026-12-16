@@ -17,7 +17,8 @@ use Statamic\Facades\Blink;
  *   Only with consent for personalisation (see Consent) the visitor gets a
  *   first-party `mc_vid` cookie: a random UUID, 1 year, SameSite=Lax. It lets the
  *   platform build up context across pageviews and days: funnel stage, interest,
- *   returning visitor. It is sent as `tokens.mc_vid`.
+ *   returning visitor. It is sent as `tokens.mc_vid`. Somebody who came in on the
+ *   personal link of a lead brings a code along, sent as `tokens.mc_l`.
  *
  *   Without that consent no cookie is set or sent, and one that is still there is
  *   removed. The choice is then made on this visit alone: campaign, referrer,
@@ -46,7 +47,7 @@ class VisitorContext
             'device' => self::device($ua),
             'is_bot' => $isBot,
             // Stable first-party id — the platform's primary session key.
-            'tokens' => $id === null ? [] : ['mc_vid' => $id],
+            'tokens' => $id === null ? [] : ['mc_vid' => $id] + self::leadToken($request),
             'consent' => $consent,
         ];
     }
@@ -107,6 +108,18 @@ class VisitorContext
         $id = $request->cookie(self::COOKIE);
 
         return is_string($id) && preg_match('/^[A-Za-z0-9_-]{8,100}$/', $id) ? $id : null;
+    }
+
+    /**
+     * The code a personal link of a lead puts in the address (`mc_l`). Signed by
+     * the platform and valid for a quarter of an hour, so it means nothing here.
+     * Only passed on together with an id, so never without consent.
+     */
+    protected static function leadToken(Request $request): array
+    {
+        $token = $request->query('mc_l');
+
+        return is_string($token) && preg_match('/^[A-Za-z0-9_.-]{20,400}$/', $token) ? ['mc_l' => $token] : [];
     }
 
     protected static function fingerprint(Request $request): string
