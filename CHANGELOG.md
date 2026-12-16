@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-16
+
 ### Added
 - **Ads.** `{{ mc:ad type="cta" }}` marks a place for an ad from the ad network, in
   every rendering mode. As a tag pair it shows its content when no ad fits. An
@@ -69,6 +71,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 - `php please mc:sync` — pulls platform-managed fieldsets, block templates and design tokens (`/api/v1/provision/manifest`).
 - Context-slot fieldset, starter block template and design tokens (offline fallbacks until first sync).
 
-[Unreleased]: https://github.com/jmulders/mister-chameleon-statamic/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/jmulders/mister-chameleon-statamic/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/jmulders/mister-chameleon-statamic/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/jmulders/mister-chameleon-statamic/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/jmulders/mister-chameleon-statamic/releases/tag/v1.0.0
