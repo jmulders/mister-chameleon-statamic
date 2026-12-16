@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-16
+
 ### Changed
 - **No visitor cookie without consent.** In every mode the server set the `mc_vid` cookie
   (1 year) on the first page, without looking at the visitor's answer to the cookie banner,
