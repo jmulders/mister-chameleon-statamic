@@ -1,0 +1,20 @@
+title: 'Mister Chameleon — Advertisement'
+# Managed by the Mister Chameleon platform. A place on the page for an ad from
+# the ad network. Imported by the `ad_block` set in mc_page_blocks.yaml.
+# The option keys are the ad types of the platform (lib/ads/hosted-ads.ts).
+fields:
+  -
+    handle: ad_type
+    field:
+      type: select
+      display: 'Type of ad'
+      instructions: 'What kind of ad fits on this spot. Ads show only when the platform has ads switched on for this site.'
+      default: cta
+      clearable: false
+      options:
+        hero: 'Large banner'
+        cta: 'Call to action'
+        feature: 'Features'
+        proof: 'Customer quote'
+        conversion: 'Offer'
+        notification: 'Small message'

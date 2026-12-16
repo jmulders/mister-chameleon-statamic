@@ -1,0 +1,6 @@
+{{#
+    The "Advertisement" block of mc_page_blocks. In the loop over page_blocks:
+
+        {{ if type == 'ad_block' }}{{ partial:mister-chameleon::blocks.ad_block }}{{ /if }}
+#}}
+{{ mc:ad :type="ad_type" }}

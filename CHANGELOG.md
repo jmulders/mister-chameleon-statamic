@@ -5,7 +5,23 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- **Ads.** `{{ mc:ad type="cta" }}` marks a place for an ad from the ad network, in
+  every rendering mode. As a tag pair it shows its content when no ad fits. An
+  "Advertisement" block for the page builder comes with it (`mrc_ad_block`, and a set
+  in `mc_page_blocks`). Live Preview shows a note in its place. Needs "Ads on this
+  site" in the platform, set to every ad account that approved the site.
+- `{{ mc:snippet }}` takes `ads="true"` and `forms="true"`, to load the script in `edge`
+  mode for an ad or a form it cannot see (inside `{{ cache }}`, or below the tag).
+
+### Fixed
+- **`{{ mc:slot }}` and `{{ mc:snippet }}` rendered nothing.** The tags were registered
+  as `slot` and `snippet`, without the `mc` the documentation uses. They are now methods
+  of one `mc` tag. The unintended `{{ slot }}` and `{{ snippet }}` are gone: if you used
+  those, add `mc:`.
+- Forms (`{{ mc:slot type="form:…" }}`) stayed empty in `edge` mode, because
+  `{{ mc:snippet }}` loaded nothing there. It now loads the script on a page with a form
+  or an ad.
 
 ## [1.1.0] — 2026-09-04
 
