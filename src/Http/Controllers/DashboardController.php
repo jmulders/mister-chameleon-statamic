@@ -2,6 +2,7 @@
 
 namespace MisterChameleon\Statamic\Http\Controllers;
 
+use MisterChameleon\Statamic\Support\Consent;
 use Statamic\Http\Controllers\CP\CpController;
 
 /**
@@ -27,12 +28,29 @@ class DashboardController extends CpController
             'mode'            => (string) config('mister_chameleon.mode', 'edge'),
             'timeout'         => config('mister_chameleon.timeout', 1.5),
             'cacheTtl'        => (int) config('mister_chameleon.cache_ttl', 60),
+            'consent'         => $this->consent(),
             'provisioning'    => (bool) config('mister_chameleon.provisioning.enabled', true),
             'version'         => $this->version(),
             'dashboardUrl'    => $apiUrl !== '' ? $apiUrl : 'https://www.misterchameleon.nl',
             'docsUrl'         => 'https://www.misterchameleon.nl/docs',
             'supportEmail'    => 'support@misterchameleon.nl',
         ]);
+    }
+
+    /** In words: when this site remembers a visitor. In client mode the browser script asks. */
+    private function consent(): string
+    {
+        if (config('mister_chameleon.mode', 'edge') === 'client') {
+            return 'read in the browser';
+        }
+        if (Consent::isSetInCode()) {
+            return 'set in code';
+        }
+        if ($cookie = (string) config('mister_chameleon.consent.cookie')) {
+            return config('mister_chameleon.consent.personalization') ? "from cookie $cookie" : "cookie $cookie, but no text for personalization";
+        }
+
+        return config('mister_chameleon.consent.default') === 'always' ? 'always' : 'not set up: visitors are not remembered';
     }
 
     private function mask(string $key): ?string

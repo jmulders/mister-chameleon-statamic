@@ -5,6 +5,7 @@ namespace MisterChameleon\Statamic\Support;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
+use Statamic\Facades\Blink;
 
 /**
  * Builds the per-visitor signal context the decision engine needs, from the
@@ -13,15 +14,18 @@ use Illuminate\Support\Str;
  *
  * ─── Identity ─────────────────────────────────────────────────────────────────
  *
- *   The primary visitor key is a stable first-party `mc_vid` cookie (random
- *   UUID, 1-year, SameSite=Lax). It lets the platform accumulate behavioural
- *   context — funnel stage, interest, returning-visitor — across pageviews AND
- *   across days, and it does not collide between different people behind the
- *   same IP/User-Agent. It is sent to the platform in `tokens.mc_vid`, which the
- *   decision engine uses as the session key.
+ *   Only with consent for personalisation (see Consent) the visitor gets a
+ *   first-party `mc_vid` cookie: a random UUID, 1 year, SameSite=Lax. It lets the
+ *   platform build up context across pageviews and days: funnel stage, interest,
+ *   returning visitor. It is sent as `tokens.mc_vid`.
  *
- *   The legacy daily fingerprint (sha256 of ip|ua|date) is kept only as a coarse
- *   fallback for the very first request before the cookie has round-tripped.
+ *   Without that consent no cookie is set or sent, and one that is still there is
+ *   removed. The choice is then made on this visit alone: campaign, referrer,
+ *   device and time.
+ *
+ *   The daily fingerprint (sha256 of ip|ua|date) keeps the slots of one page
+ *   together in the cache of this site. It is sent along unless the visitor said
+ *   no, and the platform uses it only for a tenant that says consent is arranged.
  */
 class VisitorContext
 {
@@ -31,50 +35,78 @@ class VisitorContext
     public static function fromRequest(Request $request): array
     {
         $ua = (string) $request->userAgent();
+        $consent = Consent::of($request);
+        $isBot = self::isBot($ua);
+        $id = self::visitorId($request, ! $isBot && ($consent['personalization'] ?? false));
 
         return [
-            'fingerprint' => self::fingerprint($request),
+            'fingerprint' => ($consent['personalization'] ?? true) ? self::fingerprint($request) : '',
             'referrer' => (string) $request->headers->get('referer', ''),
             'utm' => self::utm($request),
             'device' => self::device($ua),
-            'is_bot' => self::isBot($ua),
+            'is_bot' => $isBot,
             // Stable first-party id — the platform's primary session key.
-            'tokens' => [
-                'mc_vid' => self::visitorId($request),
-            ],
+            'tokens' => $id === null ? [] : ['mc_vid' => $id],
+            'consent' => $consent,
         ];
     }
 
     /**
-     * Stable, first-party visitor id. Read from the mc_vid cookie; when absent,
-     * mint a UUID and queue a 1-year first-party cookie so the id persists across
-     * visits. Contains no PII and is never shared across sites.
+     * Removes an `mc_vid` the visitor did not agree to, or that no one can read:
+     * until 1.2 it was set without asking, and encrypted. For `client` mode, where
+     * the browser script keeps the id and the server only cleans up.
      */
-    protected static function visitorId(Request $request): string
+    public static function forgetUnwanted(Request $request): void
     {
-        $existing = $request->cookie(self::COOKIE);
-        if (is_string($existing) && $existing !== '') {
-            return $existing;
+        $refused = (Consent::of($request)['personalization'] ?? null) === false;
+        if ($request->cookies->has(self::COOKIE) && ($refused || self::storedId($request) === null)) {
+            Cookie::queue(Cookie::forget(self::COOKIE));
+        }
+    }
+
+    /**
+     * The visitor id, or null without consent. Read from the mc_vid cookie. When
+     * absent a UUID is made and put in a 1-year first-party cookie, once per
+     * request: a page with six slots is one visitor.
+     */
+    protected static function visitorId(Request $request, bool $allowed): ?string
+    {
+        if (! $allowed) {
+            if ($request->cookies->has(self::COOKIE)) {
+                Cookie::queue(Cookie::forget(self::COOKIE));
+            }
+
+            return null;
         }
 
-        $id = (string) Str::uuid();
+        return self::storedId($request) ?? Blink::once('mc-visitor-id', function () use ($request) {
+            $id = (string) Str::uuid();
 
-        // name, value, minutes, path, domain, secure, httpOnly, raw, sameSite.
-        // httpOnly=false so the client snippet (client/hybrid mode) can read the
-        // SAME id; secure only on HTTPS; SameSite=Lax (first-party).
-        Cookie::queue(cookie(
-            self::COOKIE,
-            $id,
-            60 * 24 * 365,
-            '/',
-            null,
-            $request->isSecure(),
-            false,
-            false,
-            'lax'
-        ));
+            // name, value, minutes, path, domain, secure, httpOnly, raw, sameSite.
+            // httpOnly=false so the client snippet (client/hybrid mode) can read the
+            // SAME id; secure only on HTTPS; SameSite=Lax (first-party).
+            Cookie::queue(cookie(
+                self::COOKIE,
+                $id,
+                60 * 24 * 365,
+                '/',
+                null,
+                $request->isSecure(),
+                false,
+                false,
+                'lax'
+            ));
 
-        return $id;
+            return $id;
+        });
+    }
+
+    /** The id in the cookie, when it looks like one: the same rule as the platform's. */
+    protected static function storedId(Request $request): ?string
+    {
+        $id = $request->cookie(self::COOKIE);
+
+        return is_string($id) && preg_match('/^[A-Za-z0-9_-]{8,100}$/', $id) ? $id : null;
     }
 
     protected static function fingerprint(Request $request): string

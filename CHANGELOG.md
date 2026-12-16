@@ -5,6 +5,30 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-16
+
+### Changed
+- **No visitor cookie without consent.** In every mode the server set the `mc_vid` cookie
+  (1 year) on the first page, without looking at the visitor's answer to the cookie banner,
+  and did not tell the platform about consent. Now `edge` and `hybrid` set it only after a
+  yes, and pass the answer on. A cookie that is there without a yes is removed.
+  **To do when you update a site in `edge` or `hybrid` mode:** name your banner's cookie in
+  `.env` (see "Privacy and consent" in the README). Until then visitors are not remembered
+  on the server. Campaign, referrer, device and time keep working. Run
+  `php artisan config:clear` after it.
+- In `client` mode the server sets no cookie at all. The browser script keeps the id.
+
+### Added
+- `MISTER_CHAMELEON_CONSENT_*` settings, `Consent::resolveUsing()`, and a "Consent" line on
+  the control-panel page.
+
+### Fixed
+- A page with several slots gave a new visitor a different id per slot, so one visitor
+  could count as several.
+- The `mc_vid` cookie was encrypted, so in `hybrid` mode the browser script could not read it.
+- For a minute a visitor could get the choice of another campaign or language
+  on the same page. Everything the choice depends on is now part of the cache key.
+
 ## [1.2.0] — 2026-12-16
 
 ### Added
