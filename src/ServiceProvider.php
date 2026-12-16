@@ -4,8 +4,7 @@ namespace MisterChameleon\Statamic;
 
 use Statamic\Providers\AddonServiceProvider;
 use Statamic\Facades\CP\Nav;
-use MisterChameleon\Statamic\Tags\Slot;
-use MisterChameleon\Statamic\Tags\Snippet;
+use MisterChameleon\Statamic\Tags\Mc;
 use MisterChameleon\Statamic\Console\SyncCommand;
 use MisterChameleon\Statamic\Support\PlatformClient;
 
@@ -15,11 +14,11 @@ class ServiceProvider extends AddonServiceProvider
      * Antlers tags shipped by the addon.
      *
      *   {{ mc:slot type="hero" }}      — render a personalised context slot
-     *   {{ mc:snippet }}               — inject the edge/client swap snippet
+     *   {{ mc:ad type="cta" }}         — a place for an ad from the ad network
+     *   {{ mc:snippet }}               — the browser script
      */
     protected $tags = [
-        Slot::class,
-        Snippet::class,
+        Mc::class,
     ];
 
     protected $commands = [

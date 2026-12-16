@@ -155,6 +155,13 @@ fields:
               image: contact_section.png
               fields:
                 - import: mrc_contact_section
+            ad_block:
+              display: Advertisement
+              icon: megaphone
+              instructions: 'A place for an ad. Stays empty when no ad fits, or when ads are off for this site.'
+              image: ad_block.png
+              fields:
+                - import: mrc_ad_block
         listings:
           display: Listings
           sets:

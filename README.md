@@ -72,6 +72,34 @@ Include the runtime once, before `</body>` (needed for `client`/`hybrid` modes a
 {{ mc:snippet }}
 ```
 
+`{{ mc:snippet }}` is also needed for forms and ads, in every mode. In `edge` mode it loads the script only on a page that has one of those.
+
+### Ads
+
+Show ads from the Mister Chameleon ad network on your site:
+
+```antlers
+{{ mc:ad type="cta" }}
+
+{{ mc:ad type="hero" }}
+    <p>Shown when no ad fits.</p>
+{{ /mc:ad }}
+```
+
+- `type` is one of `hero`, `cta`, `feature`, `proof`, `conversion` or `notification`.
+- In the platform, switch on **Platform → Ads → Ads on this site** and choose "Every ad account that approved this site". Without that the block keeps its own content.
+- Keep `{{ mc:snippet }}` below the ads, before `</body>`. If an ad sits inside a `{{ cache }}` tag, write `{{ mc:snippet ads="true" }}`.
+- Does your site only show ads and no personalised blocks? Set `MISTER_CHAMELEON_MODE=edge`: then the script asks for ads and nothing else.
+- Two ads of the same type on one page show the same ad.
+
+Editors can place an ad themselves with the **Advertisement** block of `mc_page_blocks`. Render it in your loop over `page_blocks`:
+
+```antlers
+{{ if type == 'ad_block' }}{{ partial:mister-chameleon::blocks.ad_block }}{{ /if }}
+```
+
+### Fallback content
+
 Author the fallback content in the entry using the **Mister Chameleon — Context Slot** fieldset. That fallback is what bots and offline-fallback renders receive, so the page is always complete and SEO-safe.
 
 ## Rendering modes
