@@ -111,4 +111,26 @@ class PlatformClient
             return null;
         }
     }
+
+    /** The visitor with this id took back the consent to be remembered. Never throws. */
+    public function withdraw(string $visitorId): void
+    {
+        if (! $this->tenantKey) {
+            return;
+        }
+
+        try {
+            $res = Http::timeout(5)
+                ->retry(2, 300, throw: false)
+                ->acceptJson()
+                ->asJson()
+                ->post(rtrim($this->baseUrl, '/') . '/api/v1/withdraw', ['siteKey' => $this->tenantKey, 'visitorId' => $visitorId]);
+
+            if (! $res->successful()) {
+                Log::warning('[mister-chameleon] withdrawal of consent not saved: HTTP ' . $res->status());
+            }
+        } catch (\Throwable $e) {
+            Log::warning('[mister-chameleon] withdrawal of consent not saved: ' . $e->getMessage());
+        }
+    }
 }

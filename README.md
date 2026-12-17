@@ -130,7 +130,7 @@ The platform is the **single source of truth** for blocks and styling: `php plea
 
 Without consent the add-on remembers nothing about a visitor. The choice is made on the visit itself: referrer, UTM, device class and time. No cookie is set.
 
-With consent for personalisation the visitor gets a first-party `mc_vid` cookie: a random UUID, kept for 1 year on **your** domain and not shared across sites. Then the platform also knows a returning visitor, their interests and the phase they are in. When the visitor changes the answer to no, the cookie is removed.
+With consent for personalisation the visitor gets a first-party `mc_vid` cookie: a random UUID, kept for 1 year on **your** domain and not shared across sites. Then the platform also knows a returning visitor, their interests and the phase they are in. When the visitor changes the answer to no, the cookie is removed and the platform hears it, so a lead also leaves your ad audiences.
 
 **`client` mode.** The browser script reads the answer of your cookie banner itself. There is nothing to set up here.
 

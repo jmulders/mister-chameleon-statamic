@@ -23,7 +23,8 @@ use Statamic\Facades\Blink;
  *
  *   Without that consent no cookie is set or sent, and one that is still there is
  *   removed. The choice is then made on this visit alone: campaign, referrer,
- *   device and time.
+ *   device and time. When the visitor said no, the platform hears once that this id
+ *   took its consent back, so a lead also leaves your ad audiences.
  *
  *   The daily fingerprint (sha256 of ip|ua|date) keeps the slots of one page
  *   together in the cache of this site. It is sent along unless the visitor said
@@ -39,6 +40,7 @@ class VisitorContext
         $ua = (string) $request->userAgent();
         $consent = Consent::of($request);
         $isBot = self::isBot($ua);
+        self::reportWithdrawal($request, $consent);
         $id = self::visitorId($request, ! $isBot && ($consent['personalization'] ?? false));
         // What is found is kept under the id, so without one there is nothing to look up for.
         $address = $id === null ? null : VisitorAddress::of($request, $consent);
@@ -62,7 +64,9 @@ class VisitorContext
      */
     public static function forgetUnwanted(Request $request): void
     {
-        $refused = (Consent::of($request)['personalization'] ?? null) === false;
+        $consent = Consent::of($request);
+        self::reportWithdrawal($request, $consent);
+        $refused = ($consent['personalization'] ?? null) === false;
         if ($request->cookies->has(self::COOKIE) && ($refused || self::storedId($request) === null)) {
             Cookie::queue(Cookie::forget(self::COOKIE));
         }
@@ -102,6 +106,24 @@ class VisitorContext
             ));
 
             return $id;
+        });
+    }
+
+    /**
+     * Tells the platform that this visitor said yes before and says no now. The
+     * cookie goes in the same response, so it happens once. Sent after the page
+     * is, so nobody waits for it.
+     */
+    protected static function reportWithdrawal(Request $request, ?array $consent): void
+    {
+        if (($consent['personalization'] ?? null) !== false || ($id = self::storedId($request)) === null) {
+            return;
+        }
+
+        Blink::once('mc-consent-withdrawn', function () use ($id) {
+            app()->terminating(fn () => app(PlatformClient::class)->withdraw($id));
+
+            return true;
         });
     }
 
