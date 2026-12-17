@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-17
+
 ### Added
 - **The answer to advertising goes along.** The platform only puts somebody who filled in a form
   in an audience at Google, Meta or LinkedIn after a yes to advertising. Name the text of your
