@@ -3,6 +3,7 @@
 namespace MisterChameleon\Statamic\Http\Controllers;
 
 use MisterChameleon\Statamic\Support\Consent;
+use MisterChameleon\Statamic\Support\VisitorAddress;
 use Statamic\Http\Controllers\CP\CpController;
 
 /**
@@ -29,6 +30,7 @@ class DashboardController extends CpController
             'timeout'         => config('mister_chameleon.timeout', 1.5),
             'cacheTtl'        => (int) config('mister_chameleon.cache_ttl', 60),
             'consent'         => $this->consent(),
+            'companies'       => $this->companies(),
             'provisioning'    => (bool) config('mister_chameleon.provisioning.enabled', true),
             'version'         => $this->version(),
             'dashboardUrl'    => $apiUrl !== '' ? $apiUrl : 'https://www.misterchameleon.nl',
@@ -51,6 +53,19 @@ class DashboardController extends CpController
         }
 
         return config('mister_chameleon.consent.default') === 'always' ? 'always' : 'not set up: visitors are not remembered';
+    }
+
+    /** Whether a company can be recognised, and if not, what is missing. */
+    private function companies(): string
+    {
+        return match (true) {
+            config('mister_chameleon.mode', 'edge') === 'client' => 'read in the browser',
+            ! config('mister_chameleon.server_key') => 'off: no server key',
+            ! Consent::isSetInCode() && config('mister_chameleon.consent.default') !== 'always'
+                && ! (config('mister_chameleon.consent.cookie') && config('mister_chameleon.consent.enrichment')) => 'off: no cookie text for enrichment',
+            VisitorAddress::isBehindUnknownProxy(request()) => 'off: this site sees the address of a proxy, set up trustProxies',
+            default => 'on, after a yes',
+        };
     }
 
     private function mask(string $key): ?string

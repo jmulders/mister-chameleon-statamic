@@ -159,6 +159,20 @@ Return `null` when the visitor has not answered. The **Mister Chameleon** screen
 
 `MISTER_CHAMELEON_CONSENT=always` remembers every visitor without an answer. Use it only when your site arranges the consent in another way. A browser that sends Global Privacy Control or Do Not Track still counts as a no.
 
+### Recognising companies
+
+In `client` mode the browser talks to the platform itself and there is nothing to set up. In `edge` and `hybrid` mode your server does the asking, so the platform sees the address of your server. To recognise the company behind a visit, let the add-on send the visitor's address along:
+
+```dotenv
+MISTER_CHAMELEON_SERVER_KEY=your-server-key
+```
+
+Copy the line from **Setup** in the platform and run `php artisan config:clear`. Keep this key secret. The tenant key is in your html, this one must never be.
+
+- The address is sent only for a visitor who said yes to personalisation and to `ENRICHMENT` above. The platform uses it to look up the company. Mention this in your privacy statement.
+- Is there a proxy or Cloudflare in front of your site? Then set up [trusted proxies](https://laravel.com/docs/requests#configuring-trusted-proxies) in Laravel, or your site sees the proxy instead of the visitor. The add-on then sends nothing, and the **Mister Chameleon** screen in the control panel says so.
+- The company is known from the second page of a visit. The first page does not wait for the lookup.
+
 Detected bots always receive the default variant and never a cookie.
 
 ## Requirements

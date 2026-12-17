@@ -19,6 +19,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Server key
+    |--------------------------------------------------------------------------
+    |
+    | Optional, for `edge` and `hybrid` mode. With it the add-on sends the address
+    | of a visitor along, so the platform can recognise the company. Only for a
+    | visitor who said yes to that (see 'consent' > 'enrichment' below). Copy it
+    | from Setup in the platform and keep it secret: unlike the tenant key it must
+    | never be in your html.
+    |
+    */
+
+    'server_key' => env('MISTER_CHAMELEON_SERVER_KEY'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Rendering mode
     |--------------------------------------------------------------------------
     |
