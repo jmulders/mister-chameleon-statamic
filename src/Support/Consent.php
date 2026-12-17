@@ -16,6 +16,10 @@ use Illuminate\Http\Request;
  *   array  the visitor answered: yes or no per category
  *   null   no answer known: nothing is kept in the browser, and the platform
  *          applies the tenant's own setting
+ *
+ * 'advertising' (a lead may join an audience at Google, Meta or LinkedIn) is only
+ * in the array when the site answers it by name, or after a no to everything. A
+ * yes to everything says nothing about it, and the platform counts that as no yes.
  */
 class Consent
 {
@@ -26,10 +30,11 @@ class Consent
     /**
      * For a site that knows the answer in code, e.g. in AppServiceProvider::boot():
      *
-     *   Consent::resolveUsing(fn (Request $request) => ['personalization' => true]);
+     *   Consent::resolveUsing(fn (Request $request) => ['personalization' => true, 'advertising' => false]);
      *
      * Return true or false for everything, an array per category (what is missing
-     * is a no), or null when the visitor has not answered.
+     * is a no, except 'advertising', which is then not known), or null when the
+     * visitor has not answered.
      */
     public static function resolveUsing(?Closure $resolver): void
     {
@@ -41,21 +46,21 @@ class Consent
         return static::$resolver !== null;
     }
 
-    /** @return array{personalization:bool,analytics:bool,enrichment:bool}|null */
+    /** @return array{personalization:bool,analytics:bool,enrichment:bool,advertising?:bool}|null */
     public static function of(Request $request): ?array
     {
         $answer = static::$resolver ? (static::$resolver)($request) : self::fromCookie($request);
 
         if (is_bool($answer)) {
-            return array_fill_keys(self::CATEGORIES, $answer);
+            return $answer ? array_fill_keys(self::CATEGORIES, true) : self::refused();
         }
         if (is_array($answer)) {
-            return self::categories(fn (string $name) => ($answer[$name] ?? false) === true);
+            return self::categories(fn (string $name) => ($answer[$name] ?? false) === true, array_key_exists('advertising', $answer));
         }
 
         // No answer. A browser that asks not to be followed counts as a no.
         if ($request->headers->get('Sec-GPC') === '1' || $request->headers->get('DNT') === '1') {
-            return array_fill_keys(self::CATEGORIES, false);
+            return self::refused();
         }
 
         return config('mister_chameleon.consent.default') === 'always'
@@ -76,7 +81,7 @@ class Consent
             $text = (string) config("mister_chameleon.consent.$category");
 
             return $text !== '' && str_contains($value, $text);
-        });
+        }, (string) config('mister_chameleon.consent.advertising') !== '');
     }
 
     /**
@@ -100,9 +105,17 @@ class Consent
         return null;
     }
 
-    /** @return array{personalization:bool,analytics:bool,enrichment:bool} */
-    protected static function categories(Closure $allowed): array
+    /** @return array{personalization:bool,analytics:bool,enrichment:bool,advertising?:bool} */
+    protected static function categories(Closure $allowed, bool $withAdvertising): array
     {
-        return array_combine(self::CATEGORIES, array_map($allowed, self::CATEGORIES));
+        $names = $withAdvertising ? [...self::CATEGORIES, 'advertising'] : self::CATEGORIES;
+
+        return array_combine($names, array_map($allowed, $names));
+    }
+
+    /** A no to everything, advertising included. */
+    protected static function refused(): array
+    {
+        return array_fill_keys([...self::CATEGORIES, 'advertising'], false);
     }
 }

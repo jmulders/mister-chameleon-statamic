@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Log;
  *       tokens: {...},                     // first-party signal tokens
  *       ip                                 // only with consent for enrichment and a server key
  *     },
- *     consent: { personalization, analytics, enrichment } | null   // null: no answer known
+ *     consent: { personalization, analytics, enrichment, advertising? } | null   // null: no answer known
  *   }
  *   200 → {
  *     variant_key: string,

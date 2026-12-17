@@ -5,6 +5,15 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-17
+
+### Added
+- **The answer to advertising goes along.** The platform only puts somebody who filled in a form
+  in an audience at Google, Meta or LinkedIn after a yes to advertising. Name the text of your
+  cookie banner in `MISTER_CHAMELEON_CONSENT_ADVERTISING`, or pass `'advertising' => true` in
+  `Consent::resolveUsing()`. Without it nothing else changes, and those people stay out of your
+  audiences. With a published `config/mister_chameleon.php`, add the `advertising` line there.
+
 ## [1.5.0] — 2026-12-17
 
 ### Added
