@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-17
+
 ### Added
 - **Recognising companies works in `edge` and `hybrid` mode.** There the platform saw the
   address of your server, never the visitor's. With `MISTER_CHAMELEON_SERVER_KEY` in `.env`
