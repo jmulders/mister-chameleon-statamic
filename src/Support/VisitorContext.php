@@ -9,8 +9,9 @@ use Statamic\Facades\Blink;
 
 /**
  * Builds the per-visitor signal context the decision engine needs, from the
- * incoming request. Privacy-first: only coarse, first-party signals — no PII,
- * no cross-site identifiers.
+ * incoming request. Privacy-first: only coarse, first-party signals, no
+ * cross-site identifiers. The visitor's address goes along only with a yes to
+ * looking up the company (see VisitorAddress).
  *
  * ─── Identity ─────────────────────────────────────────────────────────────────
  *
@@ -39,6 +40,8 @@ class VisitorContext
         $consent = Consent::of($request);
         $isBot = self::isBot($ua);
         $id = self::visitorId($request, ! $isBot && ($consent['personalization'] ?? false));
+        // What is found is kept under the id, so without one there is nothing to look up for.
+        $address = $id === null ? null : VisitorAddress::of($request, $consent);
 
         return [
             'fingerprint' => ($consent['personalization'] ?? true) ? self::fingerprint($request) : '',
@@ -49,7 +52,7 @@ class VisitorContext
             // Stable first-party id — the platform's primary session key.
             'tokens' => $id === null ? [] : ['mc_vid' => $id] + self::leadToken($request),
             'consent' => $consent,
-        ];
+        ] + ($address === null ? [] : ['ip' => $address]);
     }
 
     /**

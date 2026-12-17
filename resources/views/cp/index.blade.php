@@ -35,6 +35,7 @@
                 <div class="flex justify-between border-b border-gray-200 py-1"><dt class="text-gray">Timeout</dt><dd class="font-mono">{{ $timeout }}s</dd></div>
                 <div class="flex justify-between border-b border-gray-200 py-1"><dt class="text-gray">Cache TTL</dt><dd class="font-mono">{{ $cacheTtl }}s</dd></div>
                 <div class="flex justify-between border-b border-gray-200 py-1"><dt class="text-gray">Consent</dt><dd class="font-mono">{{ $consent }}</dd></div>
+                <div class="flex justify-between border-b border-gray-200 py-1"><dt class="text-gray">Recognising companies</dt><dd class="font-mono text-right">{{ $companies }}</dd></div>
                 <div class="flex justify-between border-b border-gray-200 py-1"><dt class="text-gray">Provisioning</dt><dd class="font-mono">{{ $provisioning ? 'on' : 'off' }}</dd></div>
                 <div class="flex justify-between border-b border-gray-200 py-1"><dt class="text-gray">Add-on version</dt><dd class="font-mono">{{ $version }}</dd></div>
             </dl>

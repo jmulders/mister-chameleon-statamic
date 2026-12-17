@@ -10,14 +10,16 @@ use Illuminate\Support\Facades\Log;
  * Thin client for the Mister Chameleon decision-engine API.
  *
  * Contract (POST {api_url}/api/v1/slot):
- *   headers: { Authorization: "Bearer <tenant_key>", Content-Type: application/json }
+ *   headers: { Authorization: "Bearer <tenant_key>", Content-Type: application/json,
+ *              X-MC-Server-Key: <server_key> }   // only together with visitor.ip
  *   body: {
  *     slot_type:            "hero" | "proof" | "cta" | ...,
  *     default_variant_key:  string,        // CMS-authored fallback
  *     page:                 { collection, slug, locale },
  *     visitor: {
  *       fingerprint, referrer, utm: {...}, geo, device, is_bot,
- *       tokens: {...}                      // first-party signal tokens
+ *       tokens: {...},                     // first-party signal tokens
+ *       ip                                 // only with consent for enrichment and a server key
  *     },
  *     consent: { personalization, analytics, enrichment } | null   // null: no answer known
  *   }
@@ -38,6 +40,7 @@ class PlatformClient
         protected ?string $tenantKey,
         protected float $timeout = 1.5,
         protected int $cacheTtl = 60,
+        protected ?string $serverKey = null,
     ) {
     }
 
@@ -70,6 +73,7 @@ class PlatformClient
 
         try {
             $res = Http::withToken($this->tenantKey)
+                ->withHeaders(isset($visitor['ip']) ? ['X-MC-Server-Key' => $this->serverKey] : [])
                 ->timeout($this->timeout)
                 ->acceptJson()
                 ->asJson()

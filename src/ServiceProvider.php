@@ -84,6 +84,7 @@ class ServiceProvider extends AddonServiceProvider
                 tenantKey: config('mister_chameleon.tenant_key'),
                 timeout: (float) config('mister_chameleon.timeout', 1.5),
                 cacheTtl: (int) config('mister_chameleon.cache_ttl', 60),
+                serverKey: config('mister_chameleon.server_key'),
             );
         });
     }

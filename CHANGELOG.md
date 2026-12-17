@@ -5,6 +5,15 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Recognising companies works in `edge` and `hybrid` mode.** There the platform saw the
+  address of your server, never the visitor's. With `MISTER_CHAMELEON_SERVER_KEY` in `.env`
+  (copy it from Setup in the platform) the add-on sends the visitor's address along, only after
+  a yes to enrichment. Without the key nothing changes. The company is known from the second
+  page of a visit. Run `php artisan config:clear` after it. `client` mode needs nothing: there
+  the browser script does it.
+- A "Recognising companies" line on the control-panel page, which says what is missing.
+
 ## [1.4.0] — 2026-12-16
 
 ### Added
