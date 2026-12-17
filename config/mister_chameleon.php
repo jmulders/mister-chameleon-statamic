@@ -77,6 +77,8 @@ return [
     | personalization — remember the visitor (the mc_vid cookie, 1 year)
     | analytics       — count the visit in your statistics
     | enrichment      — look up the company behind the visit
+    | advertising     — a lead may join your audiences at Google, Meta or LinkedIn.
+    |                   Left empty, the platform takes it as no yes
     |
     | default — what to do when no answer is known. 'auto': keep nothing.
     |           'always': remember everyone. Choose that only when your site
@@ -90,6 +92,7 @@ return [
         'personalization' => env('MISTER_CHAMELEON_CONSENT_PERSONALIZATION'),
         'analytics' => env('MISTER_CHAMELEON_CONSENT_ANALYTICS'),
         'enrichment' => env('MISTER_CHAMELEON_CONSENT_ENRICHMENT'),
+        'advertising' => env('MISTER_CHAMELEON_CONSENT_ADVERTISING'),
     ],
 
     /*

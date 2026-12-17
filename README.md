@@ -141,9 +141,10 @@ MISTER_CHAMELEON_CONSENT_COOKIE=CookieConsent
 MISTER_CHAMELEON_CONSENT_PERSONALIZATION=preferences:true
 MISTER_CHAMELEON_CONSENT_ANALYTICS=statistics:true
 MISTER_CHAMELEON_CONSENT_ENRICHMENT=marketing:true
+MISTER_CHAMELEON_CONSENT_ADVERTISING=marketing:true
 ```
 
-These values are an example. Every banner writes its own cookie: accept all cookies on your site, open the developer tools of your browser, look at the cookies and copy what is in there. A category you leave out counts as a no. `ENRICHMENT` is looking up the company behind a visit.
+These values are an example. Every banner writes its own cookie: accept all cookies on your site, open the developer tools of your browser, look at the cookies and copy what is in there. A category you leave out counts as a no. `ENRICHMENT` is looking up the company behind a visit. `ADVERTISING` is sharing somebody who filled in a form with Google, Meta or LinkedIn, for your audiences there. Without a yes to that, they stay out.
 
 Do you know the answer in code? Then say so in `AppServiceProvider::boot()`:
 
@@ -152,6 +153,7 @@ use MisterChameleon\Statamic\Support\Consent;
 
 Consent::resolveUsing(fn ($request) => [
     'personalization' => $request->user()?->accepts_personalization === true,
+    'advertising'     => $request->user()?->accepts_advertising === true,
 ]);
 ```
 
