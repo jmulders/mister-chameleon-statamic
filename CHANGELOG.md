@@ -5,6 +5,14 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-17
+
+### Added
+- **Taking consent back reaches the platform.** When a visitor who said yes before refuses, the
+  add-on removed the `mc_vid` cookie and told nobody, so an earlier yes to advertising stayed for
+  up to 90 days. Now the platform hears it once, after the page is sent. A lead then leaves your
+  audiences at Google, Meta and LinkedIn at the next sync. There is nothing to set up.
+
 ## [1.6.0] — 2026-12-17
 
 ### Added
