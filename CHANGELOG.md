@@ -5,6 +5,18 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-18
+
+### Added
+- **Your own forms make a known lead.** When a visitor sends a Statamic form on your site, the
+  add-on passes the email address, a name and a company on to the platform, after the page is
+  sent. From the next page on the visitor is a known lead, and flows that start on "a form" run.
+  In every mode. Needs `MISTER_CHAMELEON_SERVER_KEY` (Setup in the platform) and the platform
+  endpoint `/api/v1/form` (jmulders/mister-chameleon#944). Without the key nothing changes.
+- Only for a visitor with the `mc_vid` cookie, which is set only after a yes to personalisation,
+  and never after a no in your cookie banner. The platform checks consent once more. The rest of
+  the form stays on your site, and nothing of it is logged.
+
 ## [1.7.0] — 2026-12-17
 
 ### Added

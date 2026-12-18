@@ -127,6 +127,12 @@ class VisitorContext
         });
     }
 
+    /** The id in the `mc_vid` cookie, or null. Set only after a yes to personalisation. */
+    public static function cookieId(Request $request): ?string
+    {
+        return self::storedId($request);
+    }
+
     /** The id in the cookie, when it looks like one: the same rule as the platform's. */
     protected static function storedId(Request $request): ?string
     {
