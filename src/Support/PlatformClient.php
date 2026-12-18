@@ -112,6 +112,34 @@ class PlatformClient
         }
     }
 
+    /**
+     * A form of the site itself was sent (POST /api/v1/form). Needs the server key:
+     * the tenant key is public. The body holds only the visitor, the form, the
+     * page, the address, a name and a company (see SiteForm). Never throws, and
+     * logs nothing of the body.
+     */
+    public function submitForm(array $payload): void
+    {
+        if (! $this->tenantKey || ! $this->serverKey) {
+            return;
+        }
+
+        try {
+            $res = Http::withToken($this->tenantKey)
+                ->withHeaders(['X-MC-Server-Key' => $this->serverKey])
+                ->timeout(5)
+                ->acceptJson()
+                ->asJson()
+                ->post(rtrim($this->baseUrl, '/') . '/api/v1/form', $payload);
+
+            if (! $res->successful()) {
+                Log::warning('[mister-chameleon] form not passed on: HTTP ' . $res->status());
+            }
+        } catch (\Throwable $e) {
+            Log::warning('[mister-chameleon] form not passed on: ' . get_class($e));
+        }
+    }
+
     /** The visitor with this id took back the consent to be remembered. Never throws. */
     public function withdraw(string $visitorId): void
     {

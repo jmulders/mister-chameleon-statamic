@@ -9,6 +9,8 @@ use MisterChameleon\Statamic\Tags\Mc;
 use MisterChameleon\Statamic\Console\SyncCommand;
 use MisterChameleon\Statamic\Support\PlatformClient;
 use MisterChameleon\Statamic\Support\VisitorContext;
+use MisterChameleon\Statamic\Listeners\ForwardFormSubmission;
+use Statamic\Events\FormSubmitted;
 
 class ServiceProvider extends AddonServiceProvider
 {
@@ -25,6 +27,16 @@ class ServiceProvider extends AddonServiceProvider
 
     protected $commands = [
         SyncCommand::class,
+    ];
+
+    /**
+     * A form of the site itself goes on to the platform, with the server key and
+     * consent (see ForwardFormSubmission).
+     */
+    protected $listen = [
+        FormSubmitted::class => [
+            ForwardFormSubmission::class,
+        ],
     ];
 
     /**

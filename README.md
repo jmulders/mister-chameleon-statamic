@@ -175,6 +175,14 @@ Copy the line from **Setup** in the platform and run `php artisan config:clear`.
 - Is there a proxy or Cloudflare in front of your site? Then set up [trusted proxies](https://laravel.com/docs/requests#configuring-trusted-proxies) in Laravel, or your site sees the proxy instead of the visitor. The add-on then sends nothing, and the **Mister Chameleon** screen in the control panel says so.
 - The company is known from the second page of a visit. The first page does not wait for the lookup.
 
+### Your own forms
+
+With `MISTER_CHAMELEON_SERVER_KEY` set, a Statamic form sent on your site goes on to the platform (`POST /api/v1/form`, after the response). The visitor is then a known lead from the next page on, and flows that start on a form run. This works in every mode.
+
+- Only the email address, a name and a company go along, with the form's handle and the page path. Fields named `email`, `naam`, `name`, `voornaam`/`achternaam`, `company` or `bedrijf` are found, and an email field always counts.
+- Only for a visitor with the `mc_vid` cookie (set after a yes to personalisation) and never after a no in your cookie banner. The platform keeps the form only for a visitor it saw with consent before.
+- Mention this in your privacy statement.
+
 Detected bots always receive the default variant and never a cookie.
 
 ## Requirements
