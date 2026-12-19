@@ -5,7 +5,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.8.1] — Unreleased
+## [1.8.1] — 2026-12-19
 
 ### Fixed
 - **A rejected form no longer goes on.** The add-on listened on `FormSubmitted`, which fires before
