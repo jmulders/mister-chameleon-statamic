@@ -133,12 +133,43 @@ class VisitorContext
         return self::storedId($request);
     }
 
-    /** The id in the cookie, when it looks like one: the same rule as the platform's. */
+    /**
+     * The id in the cookie, when it looks like one: the same rule as the platform's.
+     *
+     * Read through Laravel first. When that gives nothing usable, from the raw
+     * Cookie header: on Laravel 10 an app's EncryptCookies middleware that does not
+     * skip `mc_vid` cannot decrypt the plain id the browser script writes and
+     * replaces it with null. The raw value counts only when it passes the same
+     * strict rule, so an encrypted value (or anything else) never does.
+     */
     protected static function storedId(Request $request): ?string
     {
         $id = $request->cookie(self::COOKIE);
 
-        return is_string($id) && preg_match('/^[A-Za-z0-9_-]{8,100}$/', $id) ? $id : null;
+        return is_string($id) && self::isId($id) ? $id : self::rawCookieId((string) $request->headers->get('cookie', ''));
+    }
+
+    /** The first `mc_vid` in a raw Cookie header that is a valid id, or null. */
+    public static function rawCookieId(string $header): ?string
+    {
+        foreach (explode(';', $header) as $pair) {
+            $parts = explode('=', $pair, 2);
+            if (count($parts) !== 2 || trim($parts[0]) !== self::COOKIE) {
+                continue;
+            }
+            $value = rawurldecode(trim($parts[1], " \t\""));
+            if (self::isId($value)) {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+
+    /** 8 to 100 letters, digits, - and _: a UUID or the script's mc_… id. */
+    protected static function isId(string $id): bool
+    {
+        return preg_match('/^[A-Za-z0-9_-]{8,100}$/', $id) === 1;
     }
 
     /**

@@ -5,6 +5,29 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.1] — Unreleased
+
+### Fixed
+- **A rejected form no longer goes on.** The add-on listened on `FormSubmitted`, which fires before
+  Statamic accepts the submission: a spam or captcha listener that came later could still reject it,
+  while the address was already on its way to the platform. It now listens on `SubmissionCreated`,
+  which fires only for an accepted submission (after it is saved, or at that point for a form that
+  does not store submissions; for a form with more pages once, at the end). A honeypot hit still
+  never goes on, and a submission marked as spam (Statamic 6) is skipped.
+- **Forms are passed on with Laravel 10 (Statamic 5).** `EncryptCookies::except()` only exists from
+  Laravel 11, so on Laravel 10 the app's EncryptCookies middleware could not decrypt the plain
+  `mc_vid` the browser script writes and turned it into nothing: no form was passed on, and in
+  `client` mode the add-on even removed the script's cookie as unreadable. The add-on now calls
+  `disableFor('mc_vid')` on the app's middleware when Laravel makes it (all versions), and reads
+  the raw `Cookie` header as a last resort, with the same strict rule as the platform (8 to 100
+  letters, digits, `-` and `_`).
+- A field of type email now wins over a field whose handle says email.
+- Labels count too, not only handles: "Your name", "Je naam", "Uw naam" and `your_name` are found.
+- The form's **title** goes along as its name, as the WordPress plugin sends it, so a flow that
+  filters on the form name works the same on both. The handle when there is no title.
+- The call that passes a form on is capped at 2 seconds (was 5) and follows no redirects. It runs
+  after the response, but outside PHP-FPM the visitor waits for it.
+
 ## [1.8.0] — 2026-12-18
 
 ### Added

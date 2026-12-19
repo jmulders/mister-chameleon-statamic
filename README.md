@@ -179,7 +179,8 @@ Copy the line from **Setup** in the platform and run `php artisan config:clear`.
 
 With `MISTER_CHAMELEON_SERVER_KEY` set, a Statamic form sent on your site goes on to the platform (`POST /api/v1/form`, after the response). The visitor is then a known lead from the next page on, and flows that start on a form run. This works in every mode.
 
-- Only the email address, a name and a company go along, with the form's handle and the page path. Fields named `email`, `naam`, `name`, `voornaam`/`achternaam`, `company` or `bedrijf` are found, and an email field always counts.
+- Only the email address, a name and a company go along, with the form's title (its handle when it has none, as the WordPress plugin sends the form's name) and the page path. Fields whose handle or label is `email`, `naam`, `name`, "Your name", "Je naam", `voornaam`/`achternaam`, `company` or `bedrijf` are found, and a field of type email always wins.
+- Only a submission Statamic accepted goes on: the add-on listens on `SubmissionCreated`, so a spam or captcha listener on `FormSubmitted` can still reject it first. A honeypot hit, or a submission marked as spam, never goes on.
 - Only for a visitor with the `mc_vid` cookie (set after a yes to personalisation) and never after a no in your cookie banner. The platform keeps the form only for a visitor it saw with consent before.
 - Mention this in your privacy statement.
 
