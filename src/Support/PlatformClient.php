@@ -35,6 +35,9 @@ use Illuminate\Support\Facades\Log;
  */
 class PlatformClient
 {
+    /** Seconds for the call that passes a form on: the visitor may wait for it. */
+    public const FORM_TIMEOUT = 2;
+
     public function __construct(
         protected string $baseUrl,
         protected ?string $tenantKey,
@@ -117,6 +120,9 @@ class PlatformClient
      * the tenant key is public. The body holds only the visitor, the form, the
      * page, the address, a name and a company (see SiteForm). Never throws, and
      * logs nothing of the body.
+     *
+     * At most FORM_TIMEOUT seconds. It runs after the response, but outside
+     * PHP-FPM (mod_php, a plain PHP server) the visitor still waits for it.
      */
     public function submitForm(array $payload): void
     {
@@ -127,7 +133,9 @@ class PlatformClient
         try {
             $res = Http::withToken($this->tenantKey)
                 ->withHeaders(['X-MC-Server-Key' => $this->serverKey])
-                ->timeout(5)
+                ->connectTimeout(self::FORM_TIMEOUT)
+                ->timeout(self::FORM_TIMEOUT)
+                ->withoutRedirecting()
                 ->acceptJson()
                 ->asJson()
                 ->post(rtrim($this->baseUrl, '/') . '/api/v1/form', $payload);

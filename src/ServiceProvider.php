@@ -10,7 +10,7 @@ use MisterChameleon\Statamic\Console\SyncCommand;
 use MisterChameleon\Statamic\Support\PlatformClient;
 use MisterChameleon\Statamic\Support\VisitorContext;
 use MisterChameleon\Statamic\Listeners\ForwardFormSubmission;
-use Statamic\Events\FormSubmitted;
+use Statamic\Events\SubmissionCreated;
 
 class ServiceProvider extends AddonServiceProvider
 {
@@ -31,10 +31,10 @@ class ServiceProvider extends AddonServiceProvider
 
     /**
      * A form of the site itself goes on to the platform, with the server key and
-     * consent (see ForwardFormSubmission).
+     * consent, once Statamic accepted it (see ForwardFormSubmission).
      */
     protected $listen = [
-        FormSubmitted::class => [
+        SubmissionCreated::class => [
             ForwardFormSubmission::class,
         ],
     ];
@@ -71,10 +71,20 @@ class ServiceProvider extends AddonServiceProvider
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'mister-chameleon');
 
         // The browser script has to read the visitor id, so it is not encrypted.
-        // It is a random number. (Laravel 11 and up, Statamic 5 also runs on 10.)
+        // It is a random number. Laravel 11 and up: EncryptCookies::except().
+        // Laravel 10 (Statamic 5) has no except(), so the app's own EncryptCookies
+        // middleware is told when the container makes it (disableFor() exists on
+        // every version). Otherwise it turns the script's plain cookie into null
+        // and encrypts the one this add-on sets. VisitorContext also reads the raw
+        // Cookie header as a last resort.
         if (method_exists(EncryptCookies::class, 'except')) {
             EncryptCookies::except(VisitorContext::COOKIE);
         }
+        $this->app->resolving(EncryptCookies::class, function ($middleware) {
+            if (method_exists($middleware, 'disableFor')) {
+                $middleware->disableFor(VisitorContext::COOKIE);
+            }
+        });
 
         // A native CP entry for the add-on (Tools section) — the equivalent of a
         // WordPress plugin settings/details screen.
